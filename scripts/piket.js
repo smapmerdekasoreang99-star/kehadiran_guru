@@ -28,9 +28,9 @@
 //   Parkiran    : baris = pekan,   kolom = Senin–Jumat  (parkiran per hari,
 //                 bukan per jam, jadi kolom jam tidak ada artinya di situ)
 
-import { supabaseClient, isSupabaseConfigured } from "../assets/supabase-client.js?v=20261015sg";
+import { supabaseClient, isSupabaseConfigured } from "../assets/supabase-client.js?v=20261221a";
 import { demoData } from "../assets/demo-data.js?v=20260921v";
-import { isUnlocked, initLockUI } from "../assets/auth-gate.js?v=20260921v";
+import { isUnlocked, initLockUI } from "../assets/auth-gate.js?v=20261221a";
 import { peringkatGuru } from "../assets/guru-order.js?v=20260921v";
 import { muatRujukan } from "../assets/simpanan.js?v=20261004a";
 import { ambilLogoBase64 } from "../assets/excel-export.js?v=20261004b";
@@ -543,7 +543,7 @@ function pitaHtml(iso, jenis, p, jamKe = null, extra = "", panjang = 1) {
         ket,
         c ? `Status: ${c.status === "HTTM" ? "HTTM (penugasan): hadir untuk persentase, tanpa transport" : c.status}` : "Belum dicatat",
         c?.catatan ? `Catatan: ${c.catatan}` : "",
-        isUnlocked() ? "Ketuk untuk memilih kehadirannya" : "Buka kunci edit untuk mencatat",
+        isUnlocked() ? "Ketuk untuk memilih kehadirannya" : "Masuk dulu untuk mencatat",
     ].filter(Boolean).join("\n");
 
     return `<div class="${kelas}" role="button" tabindex="0"
@@ -765,7 +765,7 @@ function renderRingkas(tab, isiPer) {
     batal.hidden = !sudah;
     batal.disabled = !unlocked;
     batal.textContent = `Batalkan ${sudah} catatan dalam rentang ini`;
-    batal.title = unlocked ? "" : "Buka kunci edit dahulu";
+    batal.title = unlocked ? "" : "Masuk dulu";
 
     if (tab === "parkiran") {
         document.getElementById("footParkiran").textContent =

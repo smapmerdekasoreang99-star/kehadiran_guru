@@ -58,6 +58,26 @@ async function fetchBerbatas(input, init = {}) {
     }
 }
 
+/* Sesi masuk petugas (21 Des 2026). Perangkat pribadi: disimpan di localStorage,
+   tetap masuk. Komputer bersama: sessionStorage, hilang saat tab ditutup.
+   storageKey sendiri karena Data Induk dkk. berada di alamat situs yang sama. */
+const KUNCI_PRIBADI = "kg_perangkat_pribadi";
+export const perangkatPribadi = () => localStorage.getItem(KUNCI_PRIBADI) === "1";
+export function setPerangkatPribadi(ya) {
+    if (ya) localStorage.setItem(KUNCI_PRIBADI, "1"); else localStorage.removeItem(KUNCI_PRIBADI);
+}
+const simpananSesi = {
+    getItem: (k) => (perangkatPribadi() ? localStorage : sessionStorage).getItem(k),
+    setItem: (k, v) => {
+        (perangkatPribadi() ? sessionStorage : localStorage).removeItem(k);
+        (perangkatPribadi() ? localStorage : sessionStorage).setItem(k, v);
+    },
+    removeItem: (k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); },
+};
+
 export const supabaseClient = isSupabaseConfigured
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: fetchBerbatas } })
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        global: { fetch: fetchBerbatas },
+        auth: { storage: simpananSesi, storageKey: "kg-sesi-petugas", detectSessionInUrl: false },
+    })
     : null;

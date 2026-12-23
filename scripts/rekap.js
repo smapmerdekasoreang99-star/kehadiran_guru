@@ -1,6 +1,6 @@
-import { supabaseClient, isSupabaseConfigured } from "../assets/supabase-client.js?v=20261015sg";
+import { supabaseClient, isSupabaseConfigured } from "../assets/supabase-client.js?v=20261221a";
 import { demoData, demoKetidakhadiran, demoPenugasan } from "../assets/demo-data.js?v=20260921v";
-import { isUnlocked, initLockUI } from "../assets/auth-gate.js?v=20260921v";
+import { isUnlocked, initLockUI } from "../assets/auth-gate.js?v=20261221a";
 import { peringkatGuru } from "../assets/guru-order.js?v=20260921v";
 import { urutkanKelas, jenisKelas } from "../assets/kelas-order.js?v=20260921v";
 import { semesterTanggal, semesterBaris } from "../assets/semester.js?v=20260921ad";
@@ -513,9 +513,9 @@ function renderPengganti() {
     // Saringan Rincian: semua / belum / sudah diverifikasi (TP hanya tampil pada "Semua").
     const sv = state.saringVerifikasi;
     const rinci = h.rincian.filter((r) => sv === "semua" || (r.kode !== "TP" && (sv === "sudah") === r.diverifikasi));
-    const bisaUbah = isUnlocked();
+    const bisaUbah = isUnlocked("kelola");
     const selVerif = (r) => r.kode === "TP" ? `<td class="kolom-verifikasi">—</td>`
-      : `<td class="kolom-verifikasi"><input type="checkbox" class="cek-verifikasi" data-kid="${esc(r.ketidakhadiran_id)}"${r.diverifikasi ? " checked" : ""}${bisaUbah ? "" : " disabled"} title="${bisaUbah ? "Centang bila guru pengganti sudah mengonfirmasi dan memaraf daftar hadir" : "Buka Kunci Edit dulu untuk memverifikasi"}" aria-label="Verifikasi"></td>`;
+      : `<td class="kolom-verifikasi"><input type="checkbox" class="cek-verifikasi" data-kid="${esc(r.ketidakhadiran_id)}"${r.diverifikasi ? " checked" : ""}${bisaUbah ? "" : " disabled"} title="${bisaUbah ? "Centang bila guru pengganti sudah mengonfirmasi dan memaraf daftar hadir" : "Masuk sebagai admin dulu untuk memverifikasi"}" aria-label="Verifikasi"></td>`;
     document.getElementById("bodyRinci").innerHTML = rinci.map((r) => `
       <tr>
         <td>${esc(r.tanggal)}</td><td>Jam ke-${esc(r.jam_ke)}</td><td><span class="badge-kelas">${esc(namaKelas(r.kelas_id))}</span></td><td class="nama">${esc(namaMapel(r.mapel_id))}</td>
@@ -532,7 +532,7 @@ function renderPengganti() {
    langsung dari data yang sudah diunduh, tanpa Hitung ulang. */
 async function simpanVerifikasi(cb) {
     const kid = cb.dataset.kid, nilai = cb.checked;
-    if (!isUnlocked()) { cb.checked = !nilai; return; }
+    if (!isUnlocked("kelola")) { cb.checked = !nilai; return; }
     cb.disabled = true;
     if (isSupabaseConfigured) {
         const { data, error } = await supabaseClient.from("kg_penugasan_pengganti")
@@ -733,7 +733,7 @@ function renderInfoTanggal() {
 function renderRingkasLibur() {
     const cek = periksaFormLibur();
     const box = el("liburRingkas");
-    el("liburTambah").disabled = !cek.ok || !isUnlocked();
+    el("liburTambah").disabled = !cek.ok || !isUnlocked("kelola");
     if (!cek.t.dari) {
         box.className = "libur-ringkas kosong";
         box.innerHTML = `<span class="ringkas-label">Ringkasan</span><p class="ringkas-kalimat">Isi tanggal untuk melihat ringkasan dan dampaknya pada jadwal.</p>`;
@@ -819,7 +819,7 @@ function kotakTanggal(g) {
 
 let entriTampil = [];
 function renderLibur() {
-    const unlocked = isUnlocked();
+    const unlocked = isUnlocked("kelola");
     el("liburFieldset").disabled = !unlocked;
     el("liburTerkunci").hidden = unlocked;
 
@@ -873,7 +873,7 @@ function konfirmasiHapus(b) {
 
 async function simpanLibur() {
     const cek = periksaFormLibur();
-    if (!cek.ok || !isUnlocked()) { renderRingkasLibur(); return; }
+    if (!cek.ok || !isUnlocked("kelola")) { renderRingkasLibur(); return; }
     let baru;
     if (cek.penuh) {
         const baris = cek.tanggal.map((tanggal) => ({ tanggal, keterangan: cek.c.keterangan }));

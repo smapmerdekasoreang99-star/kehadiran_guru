@@ -1963,3 +1963,15 @@ th[aria-sort] .urut-kol { color: var(--sakit-tua); }
 .belum-verifikasi { color: #B4532A; font-weight: 600; }
 .saring-verifikasi { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); }
 .saring-verifikasi select { padding: 4px 6px; border-radius: 6px; }
+
+/* ---------- Dialog masuk petugas (21 Des 2026) ---------- */
+.masuk-pribadi { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; cursor: pointer; }
+.masuk-pribadi input { margin-top: 3px; flex-shrink: 0; }
+.masuk-pribadi small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-muted); }
+.masuk-galat { margin: 12px 0 0; font-size: 13px; color: var(--flame); }
+.masuk-pin { margin: 16px 0 0; text-align: center; }
+.masuk-pin button { background: none; border: none; padding: 8px; font-size: 13px; color: var(--ink-muted); text-decoration: underline; cursor: pointer; }
+.akun-info { margin: -8px 0 16px; font-size: 13.5px; color: var(--ink-muted); word-break: break-all; }
+.akun-pilihan { flex-wrap: wrap; }
+.akun-catatan { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-muted); }
+.akun-berhasil { margin: 8px 0 0; font-size: 14px; color: var(--hadir-tua, #2E6B3A); font-weight: 600; }

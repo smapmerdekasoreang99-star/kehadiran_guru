@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/dasar.css?v=3">
-<link rel="stylesheet" href="assets/style.css?v=20261026d" />
+<link rel="stylesheet" href="assets/style.css?v=20261221a" />
 <!-- supabase-js dipaku versinya dengan Subresource Integrity (4 Oktober 2026): "@2" menyajikan rilis 2.x terbaru apa pun isinya. Ganti versi = ganti hash. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous" defer></script>
 <!-- Ikon aplikasi (tab browser & layar HP), 13 Okt 2026 -->
@@ -69,7 +69,7 @@
           <input type="date" id="tanggalPicker" />
           <span class="hari-badge">Hari: <span id="hariLabel">—</span></span>
         </div>
-        <button id="lockToggle" class="btn-lock">🔒 Buka Kunci Edit</button>
+        <button id="lockToggle" class="btn-lock">🔒 Masuk untuk mengisi</button>
       </div>
     </div>
 
@@ -180,7 +180,7 @@
 <!-- Modal: PIN (satu kali per sesi browser) -->
 <div id="pinModal" class="modal-backdrop" hidden>
   <div class="modal" style="max-width:360px;">
-    <h2>Buka Kunci Edit</h2>
+    <h2>Pakai PIN lama</h2>
     <p style="margin:-8px 0 16px;color:#6E6455;font-size:13.5px;">Masukkan PIN untuk mengaktifkan tambah/ubah/hapus di seluruh halaman selama sesi ini.</p>
     <form id="pinForm">
       <div class="field">
@@ -196,6 +196,6 @@
   </div>
 </div>
 
-<script type="module" src="scripts/ketidakhadiran.js?v=20261007c"></script>
+<script type="module" src="scripts/ketidakhadiran.js?v=20261221a"></script>
 </body>
 </html>

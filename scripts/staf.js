@@ -28,8 +28,8 @@
 // ia bukan pemegang tugas Staf.
 // Rupiahnya dihitung Induk Pembiayaan lewat f_ip_kehadiran_staf.
 
-import { supabaseClient, isSupabaseConfigured } from "../assets/supabase-client.js?v=20261015sg";
-import { isUnlocked, initLockUI } from "../assets/auth-gate.js?v=20260921v";
+import { supabaseClient, isSupabaseConfigured } from "../assets/supabase-client.js?v=20261221a";
+import { isUnlocked, initLockUI } from "../assets/auth-gate.js?v=20261221a";
 import { peringkatGuru } from "../assets/guru-order.js?v=20260921v";
 import { muatRujukan } from "../assets/simpanan.js?v=20261004a";
 import { ambilSemua, tombolSibuk, muatXLSX } from "../assets/aman.js?v=20261004a";
@@ -365,7 +365,7 @@ function pitaHtml(d, s) {
         c?.jam_diasumsikan ? `* Jam ${c.jam_diasumsikan} tidak terekam mesin: diasumsikan setengah jam kerja hari itu dari scan ${c.jam_diasumsikan === "pulang" ? "datang" : "pulang"} (hadir 50 %); kekurangannya dianggap tanpa keterangan (0 %)` : "",
         terlambat ? "Masuk lebih lambat dari ketentuan" : "",
         c?.catatan ? `Catatan: ${c.catatan}` : "",
-        isUnlocked() ? "Ketuk untuk memilih kehadirannya" : "Buka kunci edit untuk mencatat"].filter(Boolean).join("\n");
+        isUnlocked("kelola") ? "Ketuk untuk memilih kehadirannya" : "Masuk sebagai admin untuk mencatat"].filter(Boolean).join("\n");
     return `<div class="pk-pita lebar ${status}${terlambat ? " terlambat" : ""}" role="button" tabindex="0"
         data-tanggal="${esc(d.iso)}" data-guru="${esc(s.guruId)}" title="${esc(judul)}">${esc(teks)}${
         c?.catatan ? '<span class="pk-tanda" aria-hidden="true">•</span>' : ""}</div>`;
@@ -403,12 +403,12 @@ function renderMatriks() {
 
     const table = document.getElementById("matriksStaf");
     table.innerHTML = html.join("");
-    table.classList.toggle("bisa-ubah", isUnlocked());
+    table.classList.toggle("bisa-ubah", isUnlocked("kelola"));
     table.style.minWidth = `${190 + state.hari.length * 92}px`;
     document.getElementById("kosongStaf").hidden = tampil.length > 0;
     document.querySelector("#tab-matriks .matriks-scroll").hidden = !tampil.length;
 
-    const unlocked = isUnlocked();
+    const unlocked = isUnlocked("kelola");
     table.querySelectorAll(".pk-pita").forEach((el) => {
         if (!unlocked) { el.removeAttribute("tabindex"); el.removeAttribute("role"); return; }
         el.addEventListener("click", () => bukaPilihan(el));
@@ -606,7 +606,7 @@ function renderRingkas(tampil, bulanan) {
         + `Bila mesin hanya merekam satu scan, ${TEKS_ASUMSI} (ditandai *); kekurangannya dianggap tanpa keterangan (0 %). `
         + "Nilai rupiahnya dihitung di aplikasi Induk Pembiayaan.";
 
-    const unlocked = isUnlocked();
+    const unlocked = isUnlocked("kelola");
     document.getElementById("unggahFinger").disabled = !unlocked;
     const tertunda = draf(tampil).length;
     const tombol = document.getElementById("simpanSemua");
@@ -620,7 +620,7 @@ function renderRingkas(tampil, bulanan) {
 
 function renderRekap() {
     const { tampil } = daftarStaf();
-    const unlocked = isUnlocked();
+    const unlocked = isUnlocked("kelola");
     const num = (v) => `<td class="num">${v}</td>`;
     const persen = (a, b) => b ? `<span class="persen ${a / b >= 0.95 ? "baik" : a / b >= 0.85 ? "sedang" : "rendah"}">${(a / b * 100).toFixed(2).replace(".", ",")}%</span>` : "—";
     // Sel jam: saat kunci edit terbuka berupa isian; nilai yang dikoreksi
@@ -696,7 +696,7 @@ function bukaRincian(guruId, sudahPin) {
     }
     const h = hitungStaf(s);
     const j = jamEfektif(s, h);
-    const unlocked = isUnlocked();
+    const unlocked = isUnlocked("kelola");
     rincianAktif = { s, h, j };
     document.getElementById("rincianNama").textContent = s.nama;
     document.getElementById("rincianSub").textContent = `${labelStaf(s)} · ${tglIndo(state.awal)} – ${tglIndo(state.akhir)}`;
@@ -718,7 +718,7 @@ function bukaRincian(guruId, sudahPin) {
         b.addEventListener("click", () => bukaPilihan({ dataset: { tanggal: b.dataset.ubah, guru: s.guruId } })));
     document.getElementById("rincianPetunjuk").textContent = unlocked
         ? "Ketuk Ubah pada baris yang perlu diperbaiki — misalnya tercatat tidak hadir tetapi setelah dikonfirmasi ternyata hadir. Perubahannya tersimpan sebagai catatan manual dan rincian ini langsung dihitung ulang."
-        : "Buka kunci edit untuk memperbaiki catatan tiap tanggal dari sini.";
+        : "Masuk sebagai admin untuk memperbaiki catatan tiap tanggal dari sini.";
     document.querySelector("#rincianTabel tfoot").innerHTML = `<tr class="total">
         <td colspan="3">Jumlah · ${h.hariKerja} hari kerja · ${h.hadir} hadir · ${h.tidak} tidak hadir${h.tidak ? ` (${[h.tk && `${h.tk} tanpa ket.`, h.ijin && `${h.ijin} ijin`, h.sakit && `${h.sakit} sakit`].filter(Boolean).join(", ")})` : ""}${h.httm ? ` · ${h.httm} HTTM` : ""}${h.belum ? ` · ${h.belum} belum dicatat` : ""}</td>
         <td class="num">${jamMenit(h.menitTerjadwal)}</td><td></td><td></td><td></td>
@@ -781,7 +781,7 @@ async function unduhRincian() {
    rentang yang sedang tampil. Kosong, atau sama dengan hitungan, berarti
    koreksinya dicabut; bila tidak ada kolom yang dikoreksi lagi, barisnya dihapus. */
 async function simpanKoreksi(input) {
-    if (!isUnlocked()) return;
+    if (!isUnlocked("kelola")) return;
     const guruId = input.dataset.guru;
     const kolom = input.dataset.kolom;
     const hari = kolom === "harihadir";
@@ -838,7 +838,7 @@ function pasangModal() {
 }
 
 function bukaPilihan(el) {
-    if (!isUnlocked()) return;
+    if (!isUnlocked("kelola")) return;
     const tanggal = el.dataset.tanggal, guruId = el.dataset.guru;
     const s = daftarStaf().tampil.find((x) => x.guruId === guruId);
     const d = state.hari.find((x) => x.iso === tanggal);
@@ -888,7 +888,7 @@ function tutupPilihan() { document.getElementById("statusModal").hidden = true; 
 
 // status kosong = catatannya dibatalkan
 async function simpanStatus(status) {
-    if (!pilihanAktif || !isUnlocked()) return;
+    if (!pilihanAktif || !isUnlocked("kelola")) return;
     const { tanggal, guruId, asumsi } = pilihanAktif;
     let masuk = document.getElementById("statusMasuk").value || null;
     let pulang = document.getElementById("statusPulang").value || null;
@@ -959,7 +959,7 @@ function draf(tampil) {
 }
 
 async function simpanBelumTercatat() {
-    if (!isUnlocked() || !catatanSiap()) return;
+    if (!isUnlocked("kelola") || !catatanSiap()) return;
     const baru = draf(daftarStaf().tampil);
     if (!baru.length) return;
     if (state.hari.length > 1 || baru.length > 1) {
@@ -982,7 +982,7 @@ async function simpanBelumTercatat() {
 }
 
 async function batalkanSemua() {
-    if (!isUnlocked() || !catatanSiap() || !state.catatan.length) return;
+    if (!isUnlocked("kelola") || !catatanSiap() || !state.catatan.length) return;
     const n = state.catatan.length;
     // Pengaman (26 Oktober 2026, sesudah 245 catatan Oktober terhapus tanpa
     // sengaja): ringkasan siapa saja yang kena, lalu jumlah catatannya harus
@@ -1222,7 +1222,7 @@ function unduhPromptFinger() {
 }
 
 function bukaUnggahFinger() {
-    if (!isUnlocked()) return;
+    if (!isUnlocked("kelola")) return;
     unggahan = null;
     const berkas = document.getElementById("fingerBerkas");
     berkas.value = "";
@@ -1312,7 +1312,7 @@ function perbaruiTombolFinger() {
 }
 
 async function simpanUnggahan() {
-    if (!unggahan || !isUnlocked()) return;
+    if (!unggahan || !isUnlocked("kelola")) return;
     if (!isSupabaseConfigured) { pesanFinger("Belum terhubung ke Supabase — unggahan tidak bisa disimpan."); return; }
     const berkas = unggahan;
     const timpaManual = document.getElementById("fingerTimpa").checked;

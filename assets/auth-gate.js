@@ -3,6 +3,7 @@
 // (21 Des 2026, menggantikan gerbang PIN)
 // Petugas masuk dengan akun (email + kata sandi, Supabase Auth). Perannya
 // dibaca dari server (fungsi kg_peran, tabel kg_petugas):
+//   lihat  : hanya melihat (23 Des 2026: semua kecuali Yuyun, Devy, Dewi, Asri, Fairina, Gunawan)
 //   piket  : ketidakhadiran, penugasan pengganti, pelaksanaan piket
 //   admin  : semuanya, ditambah verifikasi pengganti, hari libur, kehadiran staf
 // Yang di sini hanya mengatur tombol; yang benar-benar menolak adalah
@@ -35,7 +36,7 @@ function gambarTombol() {
     const t = document.getElementById("lockToggle");
     if (!t) return;
     const terbuka = !!petugas || pinTerbuka();
-    t.textContent = petugas ? `👤 ${petugas.nama}` : terbuka ? "🔓 Edit aktif (PIN) — klik untuk kunci lagi" : "🔒 Masuk untuk mengisi";
+    t.textContent = petugas ? (petugas.peran === "lihat" ? `👤 ${petugas.nama} · lihat saja` : `👤 ${petugas.nama}`) : terbuka ? "🔓 Edit aktif (PIN) — klik untuk kunci lagi" : "🔒 Masuk untuk mengisi";
     t.classList.toggle("unlocked", terbuka);
 }
 function kabari() { gambarTombol(); if (saatBerubah) saatBerubah(); }
@@ -171,7 +172,7 @@ const SANDI_MIN = 8;
 function bukaDialogAkun() {
     const tirai = document.createElement("div");
     tirai.className = "modal-backdrop";
-    const peranTeks = petugas.peran === "admin" ? "Admin" : "Petugas piket";
+    const peranTeks = petugas.peran === "admin" ? "Admin" : petugas.peran === "piket" ? "Petugas piket" : "Melihat saja";
     tirai.innerHTML = `
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="akunJudul" style="max-width:380px;">
         <h2 id="akunJudul"></h2>

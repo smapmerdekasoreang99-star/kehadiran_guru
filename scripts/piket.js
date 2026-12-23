@@ -30,7 +30,7 @@
 
 import { supabaseClient, isSupabaseConfigured } from "../assets/supabase-client.js?v=20261221a";
 import { demoData } from "../assets/demo-data.js?v=20260921v";
-import { isUnlocked, initLockUI } from "../assets/auth-gate.js?v=20261221a";
+import { isUnlocked, initLockUI } from "../assets/auth-gate.js?v=20261223a";
 import { peringkatGuru } from "../assets/guru-order.js?v=20260921v";
 import { muatRujukan } from "../assets/simpanan.js?v=20261004a";
 import { ambilLogoBase64 } from "../assets/excel-export.js?v=20261004b";
